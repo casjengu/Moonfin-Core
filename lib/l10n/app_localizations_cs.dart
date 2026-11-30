@@ -554,6 +554,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get recommendationSystemTmdb => 'Podobnost podle TMDb';
 
   @override
+  String get recommendationSystemHybrid => 'Hybrid';
+
+  @override
   String get recommendationsApplyParentalRatingCap =>
       'Použít limit rodičovského hodnocení?';
 
@@ -3262,6 +3265,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get focusBorderColor => 'Barva ohraničení zaměření';
 
   @override
+  String get focusColorThemeDefault => 'Theme Default';
+
+  @override
   String get watchedIndicators => 'Sledované indikátory';
 
   @override
@@ -3785,6 +3791,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Customize how many action buttons appear before folding into the More Actions menu.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
 
   @override
@@ -3966,6 +3976,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Guest appearances';
@@ -12712,6 +12726,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get themeStoreInvalidMessage => 'Tento motiv se nepodařilo načíst.';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return 'Motiv „$themeName“ byl uložen.';
   }
@@ -12730,12 +12748,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get savedThemesTitle => 'Uložená témata';
 
   @override
-  String get savedThemesDescription =>
-      'Toto jsou témata stažená z pluginu Moonfin pro aktuální server. Odstraněním se odstraní pouze tato místní kopie.';
-
-  @override
   String get savedThemesEmpty =>
       'Pro tento server nebyly nalezeny žádné uložené motivy.';
+
+  @override
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12748,6 +12766,34 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get savedThemesManageSubtitle =>
       'Spravujte stažená témata pluginů na tomto zařízení';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themePreviewKeep => 'Keep';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
   String get themeEditor => 'Editor motivů';

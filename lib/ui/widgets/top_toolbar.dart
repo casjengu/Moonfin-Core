@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -264,9 +265,18 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     _clockTimer?.cancel();
     _librariesReloadDebounce?.cancel();
     // Only clear the shared flag if this instance held focus, so a torn-down
-    // route's toolbar can't wipe the state of the one the user is on.
+    // route's toolbar can't wipe the state of the one the user is on. Its
+    // listeners rebuild, which a tree mid teardown refuses, so that waits for
+    // the frame to finish.
     if (_toolbarHadFocus) {
-      TopToolbar.isFocusedNotifier.value = false;
+      if (SchedulerBinding.instance.schedulerPhase ==
+          SchedulerPhase.persistentCallbacks) {
+        SchedulerBinding.instance.addPostFrameCallback(
+          (_) => TopToolbar.isFocusedNotifier.value = false,
+        );
+      } else {
+        TopToolbar.isFocusedNotifier.value = false;
+      }
     }
     NavigationLayout.chromeFocusRoots.remove(_toolbarScopeNode);
     _avatarFocus.removeListener(_onAvatarFocusChanged);
@@ -315,12 +325,10 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     return _prefs.get(UserPreferences.navbarOpacity) / 100.0;
   }
 
-  Color _toolbarSurfaceColor() {
-    if (ThemeRegistry.active.transparentNavbarSurface) {
-      return Colors.transparent;
-    }
-    return _overlayColor().withValues(alpha: _overlayOpacity());
-  }
+  Color _solidSurfaceColor() =>
+      _overlayColor().withValues(alpha: _overlayOpacity());
+
+  Color _toolbarSurfaceColor() => AppColorScheme.navFill(_solidSurfaceColor());
 
   void _onPrefsChanged() {
     if (!mounted) return;
@@ -1309,17 +1317,21 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => context.popOrHome(),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: _toolbarSurfaceColor(),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.arrow_back,
-                    size: 20,
-                    color: Colors.white.withValues(alpha: 0.9),
+                child: onNavGlass(
+                  radius: 20,
+                  fallback: _solidSurfaceColor(),
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: _toolbarSurfaceColor(),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.arrow_back,
+                      size: 20,
+                      color: Colors.white.withValues(alpha: 0.9),
+                    ),
                   ),
                 ),
               ),
@@ -1413,7 +1425,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
   }
 
   Widget _buildCenter() {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final edgeGlow = AppColorScheme.edgeGlow;
     final showShuffle = _prefs.get(UserPreferences.showShuffleButton);
     final showGenres = _prefs.get(UserPreferences.showGenresButton);
     final showFavorites = _prefs.get(UserPreferences.showFavoritesButton);
@@ -1470,7 +1482,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
           ? Alignment.center
           : AlignmentDirectional.centerStart,
       child: _wrapPill(
-        isNeon: isNeon,
+        edgeGlow: edgeGlow,
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -1794,7 +1806,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     return props == null ? button : _atlasHover(atlasKey, button);
   }
 
-  Widget _wrapPill({required bool isNeon, required Widget child}) {
+  Widget _wrapPill({required bool edgeGlow, required Widget child}) {
     if (_style != TopNavbarStyle.classic) return child;
     if (AppColorScheme.isGlass) {
       return GlassSurface(
@@ -1803,27 +1815,40 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
         child: child,
       );
     }
-    return ClipRRect(
+    final navBorder = navBorderUnlessPixel();
+    final pill = ClipRRect(
       borderRadius: AppRadius.circular(_kPillRadius),
       child: Container(
         padding: EdgeInsets.zero,
         decoration: BoxDecoration(
           color: _toolbarSurfaceColor(),
           borderRadius: AppRadius.circular(_kPillRadius),
-          border: isNeon
+          border: edgeGlow
               ? Border.fromBorderSide(
                   ThemeRegistry.active.borders.chipBorder.copyWith(
                     color: AppColorScheme.accent,
                     width: 1.0,
                   ),
                 )
-              : null,
-          boxShadow: isNeon
-              ? const [BoxShadow(color: Color(0x33FF2E92), blurRadius: 6)]
+              : navBorder == null
+              ? null
+              : Border.fromBorderSide(navBorder),
+          boxShadow: edgeGlow
+              ? [
+                  BoxShadow(
+                    color: AppColorScheme.accent.withAlpha(0x33),
+                    blurRadius: 6,
+                  ),
+                ]
               : null,
         ),
         child: child,
       ),
+    );
+    return onNavGlass(
+      radius: _kPillRadius,
+      fallback: _solidSurfaceColor(),
+      child: pill,
     );
   }
 
@@ -1944,7 +1969,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     final showClock =
         clockBehavior == ClockBehavior.always ||
         clockBehavior == ClockBehavior.inMenus;
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final glow = ThemeRegistry.active.textGlow;
 
     if (!showClock) return const SizedBox.shrink();
 
@@ -1955,14 +1980,12 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
           time,
           textDirection: TextDirection.ltr,
           style: TextStyle(
-            color: isNeon
-                ? AppColorScheme.onSurface
+            color: AppColorScheme.accentTitles
+                ? AppColorScheme.accentSecondary
                 : Colors.white.withValues(alpha: 0.9),
             fontSize: 22,
             fontWeight: FontWeight.w500,
-            shadows: isNeon
-                ? const [Shadow(color: Color(0x6600E5FF), blurRadius: 8)]
-                : null,
+            shadows: glow.isEmpty ? null : glow,
           ),
         );
       },
@@ -2259,13 +2282,13 @@ class _ToolbarLibrariesTriggerButtonState
     final Color bgColor;
     final Color fgColor;
     if (isLeanback) {
-      final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+      final edgeGlow = AppColorScheme.edgeGlow;
       final highlighted = _focused || widget.expanded;
       bgColor = highlighted ? Colors.white : Colors.transparent;
       fgColor = highlighted
           ? Colors.black
           : (widget.iconColor ??
-                (isNeon
+                (edgeGlow
                     ? AppColorScheme.accent
                     : Colors.white.withValues(alpha: 0.6)));
     } else {
@@ -2729,8 +2752,8 @@ class _LibrariesDropdownState extends State<_LibrariesDropdown> {
   }
 
   Widget _dropdownContent(double maxMenuHeight) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
-    final borderColor = isNeon
+    final edgeGlow = AppColorScheme.edgeGlow;
+    final borderColor = edgeGlow
         ? AppColorScheme.accent
         : ThemeRegistry.active.borders.chipBorder.color;
 
@@ -2747,7 +2770,7 @@ class _LibrariesDropdownState extends State<_LibrariesDropdown> {
           width: 1.2,
         ),
         boxShadow: [
-          if (isNeon)
+          if (edgeGlow)
             BoxShadow(
               color: AppColorScheme.accent.withValues(alpha: 0.25),
               blurRadius: 16,
@@ -3020,10 +3043,10 @@ class _TopMusicBarState extends State<TopMusicBar> {
     );
   }
 
-  Widget _wrapPill({required bool isNeon, required Widget child}) {
-    final border = isNeon
+  Widget _wrapPill({required bool edgeGlow, required Widget child}) {
+    final border = edgeGlow
         ? Border.all(
-            color: const Color(0xFF00F0FF), // cyan outline for Neon Pulse!
+            color: AppColorScheme.accentSecondary,
             width: 1.5,
           )
         : Border.all(
@@ -3091,11 +3114,11 @@ class _TopMusicBarState extends State<TopMusicBar> {
         GetIt.instance<UserPreferences>()
             .get(UserPreferences.desktopUiScale)
             .scaleFactor;
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final edgeGlow = AppColorScheme.edgeGlow;
 
     return Center(
       child: _wrapPill(
-        isNeon: isNeon,
+        edgeGlow: edgeGlow,
         child: Focus(
           focusNode: widget.focusNode,
           canRequestFocus: false,

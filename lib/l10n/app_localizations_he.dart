@@ -553,6 +553,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get recommendationSystemTmdb => 'דמיון TMDb';
 
   @override
+  String get recommendationSystemHybrid => 'Hybrid';
+
+  @override
   String get recommendationsApplyParentalRatingCap =>
       'להחיל מגבלת דירוג הורים?';
 
@@ -3235,6 +3238,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get focusBorderColor => 'צבע גבול פוקוס';
 
   @override
+  String get focusColorThemeDefault => 'Theme Default';
+
+  @override
   String get watchedIndicators => 'צפו באינדיקטורים';
 
   @override
@@ -3754,6 +3760,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'Customize how many action buttons appear before folding into the More Actions menu.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
 
   @override
@@ -3935,6 +3945,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Guest appearances';
@@ -12566,6 +12580,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get themeStoreInvalidMessage => 'לא ניתן היה לטעון את ערכת הנושא הזו.';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return '\"$themeName\" נשמרה.';
   }
@@ -12584,11 +12602,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get savedThemesTitle => 'ערכות נושא שמורות';
 
   @override
-  String get savedThemesDescription =>
-      'אלו ערכות נושא שהורדו מתוסף Moonfin עבור השרת הנוכחי. מחיקה מסירה רק את העותק המקומי הזה.';
+  String get savedThemesEmpty => 'לא נמצאו ערכות נושא שמורות עבור שרת זה.';
 
   @override
-  String get savedThemesEmpty => 'לא נמצאו ערכות נושא שמורות עבור שרת זה.';
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12601,6 +12619,34 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get savedThemesManageSubtitle =>
       'נהל ערכות נושא של התוסף שהורדו למכשיר הזה';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themePreviewKeep => 'Keep';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
   String get themeEditor => 'עורך ערכות הנושא';
